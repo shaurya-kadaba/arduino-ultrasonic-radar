@@ -24,6 +24,22 @@ long readDistanceCm() {
   return (long)(duration * 0.0343f / 2.0f);
 }
 
+long medianOfThree(long a, long b, long c) {
+  if (a > b) { long t = a; a = b; b = t; }
+  if (b > c) { long t = b; b = c; c = t; }
+  if (a > b) { long t = a; a = b; b = t; }
+  return b;
+}
+
+long readFilteredDistanceCm() {
+  long s1 = readDistanceCm();
+  delay(20);
+  long s2 = readDistanceCm();
+  delay(20);
+  long s3 = readDistanceCm();
+  return medianOfThree(s1, s2, s3);
+}
+
 void setup() {
   Serial.begin(115200);
   lcd.begin(16, 2);
@@ -40,7 +56,7 @@ void loop() {
   if (now - lastStepMs >= 150) {
     lastStepMs = now;
 
-    long d = readDistanceCm();
+    long d = readFilteredDistanceCm();
 
     lcd.setCursor(0, 0);
     lcd.print("Ang:     deg    ");
