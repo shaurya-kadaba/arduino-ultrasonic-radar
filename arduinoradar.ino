@@ -32,16 +32,29 @@ long medianOfThree(long a, long b, long c) {
 }
 
 long readFilteredDistanceCm() {
-  long s1 = readDistanceCm();
-  delay(20);
-  long s2 = readDistanceCm();
-  delay(20);
-  long s3 = readDistanceCm();
-  return medianOfThree(s1, s2, s3);
+  long samples[3];
+  int validCount = 0;
+
+  for (int i = 0; i < 3; i++) {
+    long d = readDistanceCm();
+    if (d >= 0) {
+      samples[validCount++] = d;
+    }
+    if (i < 2) {
+      delay(20);
+    }
+  }
+
+  if (validCount == 0) return -1;
+  if (validCount == 1) return samples[0];
+  if (validCount == 2) return (samples[0] + samples[1]) / 2;
+  return medianOfThree(samples[0], samples[1], samples[2]);
 }
 
 void setup() {
   Serial.begin(115200);
+  Serial.println("angle,distance_cm");
+
   lcd.begin(16, 2);
   pinMode(TRIG_PIN, OUTPUT);
   pinMode(ECHO_PIN, INPUT);
